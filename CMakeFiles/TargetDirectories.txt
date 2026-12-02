@@ -1,0 +1,4 @@
+/home/bowerev/page_vmtrace/CMakeFiles/vmtrace.dir
+/home/bowerev/page_vmtrace/CMakeFiles/short-loop.dir
+/home/bowerev/page_vmtrace/CMakeFiles/edit_cache.dir
+/home/bowerev/page_vmtrace/CMakeFiles/rebuild_cache.dir
