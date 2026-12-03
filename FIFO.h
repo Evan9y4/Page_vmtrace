@@ -1,13 +1,16 @@
 #pragma once
 
 
+// Making it inherit from a general class just makes this easier
+#include  "PageReplacement.h"
+
 // Queue keeps entries in order, great for FIFO
 #include <queue>
 
 // Unordered_set is quick to determine what pages are already a resident (aka in memory)
 #include <unordered_set>
 
-class FIFO {
+class FIFO : public PageReplacement {
 
 private:
     int capacity;

@@ -1,4 +1,7 @@
 #include "FIFO.h"
+#include "LRU.h"
+#include "LFU.h"
+#include "Clock.h"
 
 #include <iostream>
 #include <unistd.h>
@@ -10,6 +13,7 @@
 #include <sys/user.h>
 #include <getopt.h>
 #include <linux/ptrace.h>
+#include <memory>
 
 int main(int argc, char* argv[]) {
 
@@ -65,8 +69,27 @@ int main(int argc, char* argv[]) {
     }
 
 
-    // FIFO policy
-    FIFO fifo(max_pages);
+    // PageReplacement policies
+    std::unique_ptr<PageReplacement> policy;
+
+    if (replace_policy == "fifo") {
+	policy.reset(new FIFO(max_pages));
+    }
+    else if (replace_policy == "lru") {
+	policy.reset(new LRU(max_pages));
+    }
+    else if (replace_policy == "lfu") {
+	policy.reset(new LFU(max_pages));
+    }
+    else if (replace_policy == "clock") {
+	policy.reset(new Clock(max_pages));
+    }
+    else {
+	std::cerr << "Invalid or missing replacement policy! " 
+		  << "The policies are: fifo, lfu, lru, clock (all lowercase!)" << std::endl;
+
+	return 1;
+    }
 
     unsigned long memory_references = 0;
     unsigned long page_faults = 0;
@@ -126,7 +149,7 @@ int main(int argc, char* argv[]) {
 
 	    memory_references++;
 
-	    if (fifo.access(page_num)) {
+	    if (policy->access(page_num)) {
 		page_faults++;
 	    }
 

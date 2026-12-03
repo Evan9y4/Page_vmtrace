@@ -1,11 +1,13 @@
 #pragma once
 
 
+#include "PageReplacement.h"
+
 // Unordered maps helps keep track of when a page was last used
 #include <unordered_map>
 
 
-class LRU {
+class LRU : public PageReplacement {
 
 
 private:
@@ -34,13 +36,13 @@ public:
     if (pages.size() == capacity) {
 
 	unsigned long oldest_page = 0;
-	unsigned long oldest_time = conuter;
+	unsigned long oldest_time = counter;
 
 	for (const auto& page : pages) {
 
 	    if (page.second < oldest_time) {
 		oldest_time = page.second;
-		oldest_page = page.first
+		oldest_page = page.first;
 	    }
 	}
 
