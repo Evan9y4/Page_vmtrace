@@ -1,3 +1,5 @@
+#include "FIFO.h"
+
 #include <iostream>
 #include <unistd.h>
 #include <sys/ptrace.h>
@@ -51,10 +53,23 @@ int main(int argc, char* argv[]) {
 	}
     }
 
+    // Enforces an acceptable number of pages
+    if (max_pages <= 0) {
+	std::cerr << "Maximum pages must be greater than zero!!!" << std::endl;
+	return 1;
+    }
+
     if (optind >= argc) {
 	std::cerr << "No program was specified to trace!!" << std::endl;
 	return 1;
     }
+
+
+    // FIFO policy
+    FIFO fifo(max_pages);
+
+    unsigned long memory_references = 0;
+    unsigned long page_faults = 0;
     
     // Child process
     pid_t ch_pid = fork();
@@ -99,12 +114,21 @@ int main(int argc, char* argv[]) {
 	    if (WIFEXITED(status) || WIFSIGNALED(status)) {
 	        break;	    
 	    }
+
 	    // Begin inspection once the child has stopped
 	    if (WIFSTOPPED(status)) {
 
-            // Get information about the current CPU register
-            ptrace((__ptrace_request) PTRACE_GETREGS, ch_pid, nullptr, &regs);
+		
+
+	    // Get information about the current CPU register
+	    ptrace((__ptrace_request) PTRACE_GETREGS, ch_pid, nullptr, &regs);
 	    unsigned long page_num = regs.rip / page_size;
+
+	    memory_references++;
+
+	    if (fifo.access(page_num)) {
+		page_faults++;
+	    }
 
 	    // Variables and conditions used by the output options like verbose and quiet
 
@@ -122,7 +146,7 @@ int main(int argc, char* argv[]) {
 	    first_reference = false;
 
             // Continue tracing through individual instructions of the child process
-            ptrace((__ptrace_request) PTRACE_SINGLESTEP, ch_pid, nullptr, nullptr);
+	    ptrace((__ptrace_request) PTRACE_SINGLESTEP, ch_pid, nullptr, nullptr);
 
             }
 	}
