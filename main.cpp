@@ -138,7 +138,15 @@ int main(int argc, char* argv[]) {
 	    if (!quiet) {
 	    
 		if (verbose || first_reference || page_num != previous_page) {
-		    std::cout << std::hex << regs.rip << "  -  " << page_num << std::endl;
+
+		    std::cout << "[" << std::dec << memory_references << "/" << page_faults
+			      << "] At: " << std::hex << regs.rip;
+
+		    if (first_reference || page_num != previous_page) {
+			std::cout << " Page: " << page_num;
+		    }
+
+		    std::cout << std::endl;
 		}
 	    }
 
@@ -149,6 +157,12 @@ int main(int argc, char* argv[]) {
 	    ptrace((__ptrace_request) PTRACE_SINGLESTEP, ch_pid, nullptr, nullptr);
 
             }
+	}
+
+	// Outside the while loop
+	if (quiet) {
+	    std::cout << "Total memory references: " << memory_references << std::endl;
+	    std::cout << "Total page faults: " << page_faults << std::endl;
 	}
     }
     return 0;
